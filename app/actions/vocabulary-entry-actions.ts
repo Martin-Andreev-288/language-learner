@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
+import { VOCABULARY_MAX_WORDS } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
 import { formatError } from "@/lib/utils";
 import {
@@ -18,8 +19,6 @@ type TranslationInput = {
     text: string;
     enrichment?: Partial<Record<string, string>>;
 };
-
-const MAX_WORDS = 100;
 
 async function requireUserId(): Promise<string> {
     const session = await auth();
@@ -85,9 +84,11 @@ export async function addVocabularyEntries(
     if (parsedEntries.length === 0) {
         throw new Error("There's nothing to add — enter at least one word.");
     }
-    if (parsedEntries.length > MAX_WORDS) {
+    // The limit the Word List's paste box counts against, counted the same
+    // way, so a paste the box lets through is never refused here.
+    if (parsedEntries.length > VOCABULARY_MAX_WORDS) {
         throw new Error(
-            `That's ${parsedEntries.length} words — please add ${MAX_WORDS} or fewer at a time.`,
+            `That's ${parsedEntries.length} words — please add ${VOCABULARY_MAX_WORDS} or fewer at a time.`,
         );
     }
 
